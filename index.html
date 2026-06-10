@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Routine Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- SHARED THEME VARIABLES --- */
+        :root {
+            --bg-gradient-1: #1a1c2c;
+            --bg-gradient-2: #4a192c;
+            --bg-gradient-3: #0f2027;
+            --bg-gradient-4: #2c5364;
+            --glass-bg: rgba(30, 30, 40, 0.75); 
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --input-bg: rgba(0, 0, 0, 0.4);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --input-text: #ffffff;
+            --btn-bg: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.25);
+            --success-color: #4ade80;
+            --room-badge: #6366f1;
+            --faculty-text: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.03);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient-1: #8EC5FC;
+            --bg-gradient-2: #E0C3FC;
+            --bg-gradient-3: #ffffff;
+            --bg-gradient-4: #D9AFD9;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --input-border: #cbd5e1;
+            --input-text: #1e293b;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --faculty-text: #475569;
+            --card-bg: rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3), var(--bg-gradient-4));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 2rem;
+            transition: color 0.3s ease;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            border-radius: 24px;
+        }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; text-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.1rem; color: var(--text-secondary); }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed; top: 1.5rem; right: 1.5rem;
+            width: 48px; height: 48px; border-radius: 50%;
+            cursor: pointer; z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: transform 0.2s;
+        }
+        .theme-toggle:hover { transform: scale(1.1); }
+
+        /* Controls Section */
+        .controls-card {
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        .last-updated-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: var(--input-bg);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .input-group { flex: 1; min-width: 200px; }
+        
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
+        
+        select {
+            width: 100%; padding: 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--input-text);
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        select:focus { border-color: var(--success-color); }
+
+        button {
+            padding: 1rem 2rem;
+            border: none; border-radius: 12px;
+            font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: all 0.2s;
+            min-width: 140px;
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--bg-gradient-1); 
+        }
+        [data-theme="light"] .btn-primary { color: #fff; background: #4f46e5; }
+        [data-theme="dark"] .btn-primary { color: #1a1c2c; background: #ffffff; }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-color); }
+
+        .btn-today {
+            background: var(--success-color);
+            color: #000;
+        }
+        .btn-today:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+        /* --- ROUTINE SPECIFIC STYLES --- */
+        .routine-container { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .day-card {
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid var(--glass-border);
+        }
+
+        .day-header {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            user-select: none;
+        }
+
+        .day-header:hover { background: rgba(128, 128, 128, 0.1); }
+
+        .day-title { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+        .expand-icon { transition: transform 0.3s ease; }
+        .day-card.expanded .expand-icon { transform: rotate(180deg); }
+
+        .day-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            background: rgba(0,0,0,0.05);
+        }
+        .day-card.expanded .day-content { max-height: 2000px; }
+
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .slot-card {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 1rem;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+        .slot-card:hover { transform: translateY(-3px); }
+
+        .slot-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .slot-subject {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            line-height: 1.3;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slot-room {
+            display: inline-block;
+            background: var(--room-badge);
+            color: #fff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .slot-faculty {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--faculty-text);
+            font-style: italic;
+        }
+
+        .slot-badge-lab {
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+
+        /* GLOW EFFECTS & ACTIVE STATES */
+        .day-card.active-day { 
+            border: 2px solid var(--success-color); 
+            box-shadow: 0 0 15px rgba(74, 222, 128, 0.2), inset 0 0 20px rgba(74, 222, 128, 0.05);
+        }
+
+        .day-card.active-day .day-title { color: var(--success-color); }
+
+        /* Subtle green pulse for active slot */
+        @keyframes subtleGreenGlow {
+            0% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.2); border-color: rgba(74, 222, 128, 0.5); }
+            50% { box-shadow: 0 0 15px rgba(74, 222, 128, 0.4); border-color: rgba(74, 222, 128, 0.9); }
+            100% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.2); border-color: rgba(74, 222, 128, 0.5); }
+        }
+
+        .slot-card.active-slot {
+            border: 2px solid var(--success-color);
+            background: rgba(74, 222, 128, 0.1);
+            animation: subtleGreenGlow 2s infinite ease-in-out;
+        }
+        
+        .slot-card.free-period {
+            opacity: 0.6;
+            border-style: dashed;
+        }
+
+        .holiday-msg {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            display: none;
+            margin-top: 2rem;
+        }
+        .holiday-msg span { display: block; font-size: 3rem; margin-bottom: 1rem; }
+
+        @media (max-width: 768px) {
+            .schedule-grid { grid-template-columns: 1fr; }
+            .controls-card { flex-direction: column; align-items: stretch; }
+            .last-updated-badge { position: relative; top: auto; right: auto; align-self: center; margin-bottom: 1rem; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🗓️ College Routine</h1>
+            <p>Select Semester & Section</p>
+        </div>
+
+        <div class="glass controls-card">
+            <div class="last-updated-badge">Data: 20 Nov 2025</div>
+
+            <div class="input-group">
+                <label for="semesterSelect">Semester</label>
+                <select id="semesterSelect">
+                    <option value="" disabled selected>Choose Semester</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="sectionSelect">Section</label>
+                <select id="sectionSelect">
+                    <option value="" disabled selected>Choose Section</option>
+                </select>
+            </div>
+            <button class="btn-primary" onclick="handleLoadRoutine()">Load Routine</button>
+            <!-- Optional Jump button, but Load does it automatically now -->
+            <button class="btn-today" onclick="jumpToToday()">📍 Show Today</button>
+        </div>
+
+        <div id="routineOutput" class="routine-container"></div>
+        
+        <div id="holidayMessage" class="holiday-msg glass">
+            <span>🎉</span>It's the Weekend!<br>No classes scheduled for today.
+        </div>
+    </div>
+
+    <script>
+        // --- RAW DATA SOURCE ---
+        // Format: DAY(i) Section R1 S1 R2 S2 S3 R3 S4 R4 S5 S6 S7 R6 S8 R7 S9 S10
+        const rawData = `
+MON(0) CSE-11 --- X C25-B-118(L) DSD(L) DSD(L) C25-B-209 PS C25-B-209 AFL X X C25-A-001 DS --- X X
+TUE(1) CSE-11 --- X --- X X --- X C25-B-106 DS DSD X C25-B-206 PS C25-B-206 AFL X
+WED(1) CSE-11 --- X --- X X C25-B-209 DSD C25-B-209 IND4 AFL X C25-B-314(L) DS(L) C25-B-314(L) DS(L) X
+THU(0) CSE-11 --- X C25-A-016 STW IND4 C25-B-207 DSD C25-B-207 PS X X --- X C25-A-010 DS X
+FRI(0) CSE-11 --- X C25-A-014 X PS C25-B-209 DS C25-B-209 AFL X X C25-A-209 STW --- X X
+MON(1) CSE-28 --- X --- X X C25-A-118 AFL C25-A-118 PS STW --- X C25-A-108 DSD C25-A-108 DS X
+TUE(0) CSE-28 --- X C25-A-014 IND4 DS C25-A-014 AFL C25-A-114 DSD PS --- X --- X --- X X
+WED(0) CSE-28 --- X C25-B-104(L) DS(L) DS(L) C25-A-115 DS C25-A-115 AFL X --- X --- X --- X X
+THU(0) CSE-28 --- X C25-B-218(L) DSD(L) DSD(L) C25-A-114 PS C25-A-114 AFL X --- X --- X --- X X
+FRI(1) CSE-28 --- X --- X X C25-A-115 DS C25-A-115 PS STW --- X C25-A-109 IND4 C25-A-109 DSD X
+MON(0) CSE-42 --- X C25-B-304(L) DS(L) DS(L) C25-B-017 DS C25-B-017 AFL PS --- X --- X --- X X
+TUE(0) CSE-42 --- X C25-A-018 DSD STW C25-A-018 AFL C25-A-018 DS IND4 --- X --- X --- X X
+WED(1) CSE-42 --- X --- X X C25-B-217 AFL --- X X --- X C25-A-109 PS C25-A-109 DS X
+THU(1) CSE-42 --- X --- X X C25-B-222 DSD C25-B-118(L) DSD(L) DSD(L) --- X C25-A-206 IND4 C25-A-206 PS X
+FRI(0) CSE-42 --- X C25-A-315 DSD DS C25-B-016 STW C25-B-016 PS AFL --- X --- X --- X X
+`;
+
+        // --- FACULTY DATABASE ---
+        // Add/Edit Professor names here for specific sections and subjects
+        const facultyDatabase = {
+            "CSE-11": {
+                "DS": "Prof. Amit Kumar",
+                "DSD": "Dr. S. Singh",
+                "PS": "Prof. R. Gupta",
+                "AFL": "Dr. M. Das",
+                "IND4": "Ms. P. Roy",
+                "STW": "Mr. K. Jena"
+            },
+            "CSE-28": {
+                "AFL": "Prof. X. Y. Zeta",
+                "PS": "Dr. Alpha Beta",
+                "DSD": "Mr. Gamma Delta",
+                "DS": "Ms. Theta Iota",
+                "IND4": "Dr. Kappa Lambda",
+                "STW": "Prof. Mu Nu"
+            },
+            "CSE-42": {
+                "DS": "Prof. Data Master",
+                "DSD": "Dr. Logic Gate",
+                "AFL": "Ms. Automata",
+                "PS": "Mr. Prob Stat",
+                "STW": "Dr. Soft Skill",
+                "IND4": "Prof. Industry"
+            }
+        };
+
+        // Helper to get faculty name
+        function getFacultyName(section, subject) {
+            // Clean subject (remove Lab marker for lookup)
+            const cleanSub = subject.replace('(L)', '').trim();
+            
+            if (facultyDatabase[section] && facultyDatabase[section][cleanSub]) {
+                return facultyDatabase[section][cleanSub];
+            }
+            return ""; // Return empty if no professor assigned
+        }
+
+        // --- CONFIGURATION ---
+        // 24hr used for logic, 12hr for display
+        const timeSlotsDef = [
+            { label: "08:00 AM - 09:00 AM", start: 8.00, end: 9.00 },
+            { label: "09:00 AM - 10:00 AM", start: 9.00, end: 10.00 },
+            { label: "10:00 AM - 11:00 AM", start: 10.00, end: 11.00 },
+            { label: "11:00 AM - 12:00 PM", start: 11.00, end: 12.00 },
+            { label: "12:00 PM - 01:00 PM", start: 12.00, end: 13.00 },
+            { label: "01:00 PM - 02:00 PM", start: 13.00, end: 14.00 },
+            { label: "02:00 PM - 03:00 PM", start: 14.00, end: 15.00 }, // BREAK
+            { label: "03:15 PM - 04:15 PM", start: 15.25, end: 16.25 },
+            { label: "04:15 PM - 05:15 PM", start: 16.25, end: 17.25 },
+            { label: "05:15 PM - 06:15 PM", start: 17.25, end: 18.25 }
+        ];
+
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+        let currentRoutineData = null;
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // Populate Semester Dropdown (Only Odds Enabled)
+            const semSelect = document.getElementById('semesterSelect');
+            for(let i=1; i<=8; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                if (i % 2 === 0) {
+                    opt.innerText = `Semester ${i} (Even - Disabled)`;
+                    opt.disabled = true;
+                } else {
+                    opt.innerText = `Semester ${i} (Odd)`;
+                }
+                semSelect.appendChild(opt);
+            }
+
+            // Populate Section Dropdown (CSE-1 to CSE-57)
+            const secSelect = document.getElementById('sectionSelect');
+            for(let i=1; i<=57; i++) {
+                const opt = document.createElement('option');
+                const secName = `CSE-${i}`;
+                opt.value = secName;
+                opt.innerText = secName;
+                secSelect.appendChild(opt);
+            }
+            
+            // Default selection for convenience
+            secSelect.value = "CSE-11";
+
+            // Start clock
+            setInterval(updateActiveSlots, 30000);
+        };
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.innerText = '☀️';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.innerText = '🌙';
+            }
+        }
+
+        // --- PARSER LOGIC ---
+        function parseRoutineData(sectionFilter) {
+            const lines = rawData.trim().split('\n');
+            const routine = {};
+
+            // Initialize empty days
+            days.forEach(d => routine[d] = []);
+
+            lines.forEach((line, index) => {
+                // Handle line structure
+                if (!line || line.trim() === "") return;
+                
+                // Tokenize by spaces
+                const tokens = line.trim().split(/\s+/);
+                
+                // Check if this line belongs to the selected section
+                const lineSection = tokens[1];
+                if (lineSection !== sectionFilter) return;
+
+                // Determine Day
+                let dayName = "";
+                if (tokens[0].startsWith("MON")) dayName = "Monday";
+                else if (tokens[0].startsWith("TUE")) dayName = "Tuesday";
+                else if (tokens[0].startsWith("WED")) dayName = "Wednesday";
+                else if (tokens[0].startsWith("THU")) dayName = "Thursday";
+                else if (tokens[0].startsWith("FRI")) dayName = "Friday";
+                
+                if (!dayName) return;
+
+                // Helper to create slot object
+                const createSlot = (timeIdx, room, sub) => {
+                    let subject = sub;
+                    let isFree = (sub === 'X' || sub === '---');
+                    
+                    // Clean up Room
+                    let displayRoom = (room === '---' || room === 'X') ? '' : room;
+                    
+                    // Check for Lab
+                    let isLab = false;
+                    if (subject && subject.includes('(L)')) {
+                        isLab = true;
+                        subject = subject.replace('(L)', '');
+                    }
+                    
+                    // Look up faculty
+                    const faculty = isFree ? "" : getFacultyName(sectionFilter, subject);
+
+                    return {
+                        time: timeSlotsDef[timeIdx].label,
+                        start: timeSlotsDef[timeIdx].start,
+                        end: timeSlotsDef[timeIdx].end,
+                        room: displayRoom,
+                        sub: isFree ? "Free Period" : subject,
+                        isFree: isFree,
+                        isLab: isLab,
+                        faculty: faculty
+                    };
+                };
+
+                const daySlots = [];
+
+                // Format: DAY(i) Section R1 S1 (R2 S2 S3) (R3 S4) (R4 S5 S6 S7) (R6 S8) (R7 S9 S10)
+                // Tokens mapping:
+                // 0: Day, 1: Section
+                // 2: R1, 3: S1
+                // 4: R2, 5: S2, 6: S3
+                // 7: R3, 8: S4
+                // 9: R4, 10: S5, 11: S6, 12: S7
+                // 13: R6, 14: S8
+                // 15: R7, 16: S9, 17: S10
+
+                // Slot 0: 8:00-9:00 (R1 S1)
+                daySlots.push(createSlot(0, tokens[2], tokens[3]));
+
+                // Slot 1: 9:00-10:00 (R2 S2)
+                daySlots.push(createSlot(1, tokens[4], tokens[5]));
+
+                // Slot 2: 10:00-11:00 (R2 S3)
+                daySlots.push(createSlot(2, tokens[4], tokens[6]));
+
+                // Slot 3: 11:00-12:00 (R3 S4)
+                daySlots.push(createSlot(3, tokens[7], tokens[8]));
+
+                // Slot 4: 12:00-1:00 (R4 S5)
+                daySlots.push(createSlot(4, tokens[9], tokens[10]));
+
+                // Slot 5: 1:00-2:00 (R4 S6)
+                daySlots.push(createSlot(5, tokens[9], tokens[11]));
+
+                // Slot 6: 2:00-3:00 (R4 S7) - The Break/Subject Slot
+                // We use R4 for this slot as per format (R4 S5 S6 S7)
+                daySlots.push(createSlot(6, tokens[9], tokens[12]));
+
+                // Slot 7: 3:15-4:15 (R6 S8)
+                daySlots.push(createSlot(7, tokens[13], tokens[14]));
+
+                // Slot 8: 4:15-5:15 (R7 S9)
+                daySlots.push(createSlot(8, tokens[15], tokens[16]));
+
+                // Slot 9: 5:15-6:15 (R7 S10)
+                daySlots.push(createSlot(9, tokens[15], tokens[17]));
+
+                routine[dayName] = daySlots;
+            });
+
+            return routine;
+        }
+
+        function handleLoadRoutine() {
+            const sem = document.getElementById('semesterSelect').value;
+            const sec = document.getElementById('sectionSelect').value;
+            
+            if(!sem || !sec) {
+                alert("Please select both Semester and Section.");
+                return;
+            }
+
+            // Parse Data
+            currentRoutineData = parseRoutineData(sec);
+            
+            // If no data found (empty arrays), show feedback
+            const hasData = Object.values(currentRoutineData).some(arr => arr.length > 0);
+            if (!hasData) {
+                alert("No data found for this section in the embedded raw source. Currently only CSE-11, CSE-28, and CSE-42 have data.");
+            }
+            
+            renderRoutine(currentRoutineData);
+            
+            // Auto scroll to today
+            setTimeout(() => {
+                jumpToToday();
+            }, 100);
+        }
+
+        function renderRoutine(data) {
+            const output = document.getElementById('routineOutput');
+            const holidayMsg = document.getElementById('holidayMessage');
+            
+            output.innerHTML = '';
+            holidayMsg.style.display = 'none';
+            output.style.display = 'flex';
+
+            days.forEach((day, index) => {
+                const dayCard = document.createElement('div');
+                dayCard.className = `glass day-card`;
+                dayCard.id = `day-card-${index + 1}`; // 1 = Mon
+                
+                let slotsHTML = '';
+                
+                // If data exists for day
+                if (data[day] && data[day].length > 0) {
+                    data[day].forEach(slot => {
+                        let freeClass = slot.isFree ? 'free-period' : '';
+                        // Special style for Lunch Break
+                        if (slot.isBreak) freeClass = 'free-period'; 
+
+                        const roomBadge = slot.room && !slot.isFree ? `<span class="slot-room">${slot.room}</span>` : '';
+                        const labBadge = slot.isLab ? `<span class="slot-badge-lab">LAB</span>` : '';
+                        
+                        // Only show faculty if it exists and it's not a break/free period
+                        const facultyHTML = slot.faculty ? `<div class="slot-faculty">👨‍🏫 ${slot.faculty}</div>` : '';
+
+                        slotsHTML += `
+                            <div class="slot-card ${freeClass}" data-start="${slot.start}" data-end="${slot.end}">
+                                <span class="slot-time">${slot.time}</span>
+                                <div class="slot-subject">
+                                    ${slot.sub}
+                                    ${labBadge}
+                                </div>
+                                ${roomBadge}
+                                ${facultyHTML}
+                            </div>
+                        `;
+                    });
+                } else {
+                    slotsHTML = `<div style="padding:1rem; color:var(--text-secondary)">No classes scheduled</div>`;
+                }
+
+                dayCard.innerHTML = `
+                    <div class="day-header" onclick="toggleDay(this)">
+                        <div class="day-title">${day}</div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="day-content">
+                        <div class="schedule-grid">
+                            ${slotsHTML}
+                        </div>
+                    </div>
+                `;
+                output.appendChild(dayCard);
+            });
+        }
+
+        // --- INTERACTION LOGIC ---
+
+        function toggleDay(header) {
+            const card = header.parentElement;
+            const isExpanded = card.classList.contains('expanded');
+            
+            document.querySelectorAll('.day-card').forEach(c => {
+                c.classList.remove('expanded');
+            });
+            
+            if (!isExpanded) {
+                card.classList.add('expanded');
+            }
+        }
+
+        function jumpToToday() {
+            // If not loaded, return
+            if (!currentRoutineData) return;
+
+            const now = new Date();
+            const dayIndex = now.getDay(); // 0=Sun, 1=Mon...
+            
+            const output = document.getElementById('routineOutput');
+            const holidayMsg = document.getElementById('holidayMessage');
+
+            // Reset highlights
+            document.querySelectorAll('.day-card').forEach(c => {
+                c.classList.remove('active-day');
+                c.classList.remove('expanded');
+            });
+            document.querySelectorAll('.slot-card').forEach(s => s.classList.remove('active-slot'));
+
+            // Weekend Check
+            if(dayIndex === 0 || dayIndex === 6) {
+                output.style.display = 'none';
+                holidayMsg.style.display = 'block';
+                return;
+            } else {
+                holidayMsg.style.display = 'none';
+                output.style.display = 'flex';
+            }
+
+            const todayCard = document.getElementById(`day-card-${dayIndex}`);
+            
+            if(todayCard) {
+                todayCard.classList.add('expanded');
+                todayCard.classList.add('active-day');
+                
+                todayCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+                updateActiveSlots(todayCard);
+            }
+        }
+
+        function updateActiveSlots(specificCard = null) {
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            const currentTimeDec = currentHour + (currentMin / 60);
+
+            const scope = specificCard ? [specificCard] : document.querySelectorAll('.day-card.active-day');
+
+            scope.forEach(card => {
+                const slots = card.querySelectorAll('.slot-card');
+                slots.forEach(slot => {
+                    slot.classList.remove('active-slot');
+                    const start = parseFloat(slot.getAttribute('data-start'));
+                    const end = parseFloat(slot.getAttribute('data-end'));
+                    
+                    if (currentTimeDec >= start && currentTimeDec < end) {
+                        slot.classList.add('active-slot');
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
